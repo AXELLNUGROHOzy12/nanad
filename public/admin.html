@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NADYA STORE — Admin Stok & Harga</title>
+<style>
+  :root{
+    --bg:#f7f3f1; --card:#fff; --line:#e6dcd8;
+    --plum:#6d2a3a; --rose:#b1465a; --ink:#3a2b2d; --ink-dim:#8a7273;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system, system-ui, sans-serif;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:900px; margin:0 auto;}
+  h1{font-size:1.4rem; color:var(--plum); margin-bottom:4px;}
+  p.sub{color:var(--ink-dim); font-size:.85rem; margin-top:0;}
+
+  .key-box{
+    display:flex; gap:8px; margin:18px 0 28px;
+    flex-wrap:wrap;
+  }
+  .key-box input{flex:1; min-width:200px;}
+  input, select{
+    padding:10px 12px; border:1px solid var(--line); border-radius:6px;
+    font-size:.9rem; background:#fff; color:var(--ink);
+  }
+  button{
+    padding:10px 16px; border:none; border-radius:6px;
+    background:var(--rose); color:#fff; font-size:.85rem;
+    cursor:pointer; transition:filter .2s;
+  }
+  button:hover{filter:brightness(1.08);}
+  button.secondary{background:var(--plum);}
+  button.danger{background:#a33;}
+
+  table{width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden;}
+  th, td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); font-size:.85rem;}
+  th{background:#f1e6e2; color:var(--plum); font-weight:600;}
+  td input{width:90px; padding:6px 8px; font-size:.82rem;}
+  .actions{display:flex; gap:6px; flex-wrap:wrap;}
+  .actions button{padding:6px 10px; font-size:.75rem;}
+
+  .add-form{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:18px; margin-top:30px;
+  }
+  .add-form h2{font-size:1rem; color:var(--plum); margin-top:0;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:12px;}
+  .status{font-size:.8rem; margin-top:14px; min-height:1.2em;}
+  .status.ok{color:#2a7d46;}
+  .status.err{color:#b1465a;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NADYA STORE — Kelola Stok & Harga</h1>
+  <p class="sub">Dashboard admin untuk mengubah stok, harga, dan data produk.</p>
+
+  <div class="key-box">
+    <input type="password" id="apiKey" placeholder="Masukkan API key admin">
+    <button onclick="simpanKey()">Simpan Key</button>
+    <button class="secondary" onclick="muatProduk()">Muat Ulang Data</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Produk</th><th>Paket</th><th>Harga (Rp)</th><th>Stok</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabelBody"></tbody>
+  </table>
+
+  <div class="add-form">
+    <h2>Tambah Produk Baru</h2>
+    <div class="grid">
+      <input id="newId" placeholder="ID unik (mis: app-vidio-1b)">
+      <input id="newKategori" placeholder="Kategori">
+      <input id="newProduk" placeholder="Nama produk">
+      <input id="newPaket" placeholder="Paket">
+      <input id="newHarga" type="number" placeholder="Harga">
+      <input id="newStok" type="number" placeholder="Stok">
+    </div>
+    <input id="newDeskripsi" placeholder="Deskripsi (opsional)" style="width:100%; margin-bottom:12px;">
+    <button onclick="tambahProduk()">Tambah Produk</button>
+  </div>
+
+  <p class="status" id="status"></p>
+</div>
+
+<script>
+  // Base URL API — ganti jika backend di-hosting di domain lain
+  const API_BASE = window.location.origin + '/api/products';
+
+  function apiKey(){ return localStorage.getItem('nadya_admin_key') || ''; }
+  function simpanKey(){
+    const k = document.getElementById('apiKey').value.trim();
+    localStorage.setItem('nadya_admin_key', k);
+    tampilkanStatus('Key tersimpan di browser ini.', true);
+  }
+  window.addEventListener('load', () => {
+    document.getElementById('apiKey').value = apiKey();
+    muatProduk();
+  });
+
+  function tampilkanStatus(pesan, ok){
+    const el = document.getElementById('status');
+    el.textContent = pesan;
+    el.className = 'status ' + (ok ? 'ok' : 'err');
+  }
+
+  async function muatProduk(){
+    try{
+      const res = await fetch(API_BASE);
+      const data = await res.json();
+      renderTabel(data);
+    }catch(e){
+      tampilkanStatus('Gagal memuat data: ' + e.message, false);
+    }
+  }
+
+  function renderTabel(data){
+    const body = document.getElementById('tabelBody');
+    body.innerHTML = '';
+    data.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${item.produk}</td>
+        <td>${item.paket}</td>
+        <td><input type="number" id="harga-${item.id}" value="${item.harga}"></td>
+        <td><input type="number" id="stok-${item.id}" value="${item.stok}"></td>
+        <td class="actions">
+          <button onclick="updateHarga('${item.id}')">Simpan Harga</button>
+          <button onclick="updateStok('${item.id}')">Simpan Stok</button>
+          <button class="danger" onclick="hapusProduk('${item.id}')">Hapus</button>
+        </td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  async function panggil(url, method, body){
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey()
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Terjadi kesalahan.');
+    return data;
+  }
+
+  async function updateHarga(id){
+    const harga = Number(document.getElementById(`harga-${id}`).value);
+    try{
+      await panggil(`${API_BASE}/${id}/harga`, 'PATCH', { harga });
+      tampilkanStatus(`Harga ${id} diperbarui.`, true);
+    }catch(e){ tampilkanStatus(e.message, false); }
+  }
+
+  async function updateStok(id){
+    const jumlah = Number(document.getElementById(`stok-${id}`).value);
+    try{
+      await panggil(`${API_BASE}/${id}/stok`, 'PATCH', { jumlah, mode: 'set' });
+      tampilkanStatus(`Stok ${id} diperbarui.`, true);
+    }catch(e){ tampilkanStatus(e.message, false); }
+  }
+
+  async function hapusProduk(id){
+    if(!confirm('Yakin hapus produk ini?')) return;
+    try{
+      await panggil(`${API_BASE}/${id}`, 'DELETE');
+      tampilkanStatus(`Produk ${id} dihapus.`, true);
+      muatProduk();
+    }catch(e){ tampilkanStatus(e.message, false); }
+  }
+
+  async function tambahProduk(){
+    const body = {
+      id: document.getElementById('newId').value.trim(),
+      kategori: document.getElementById('newKategori').value.trim(),
+      produk: document.getElementById('newProduk').value.trim(),
+      paket: document.getElementById('newPaket').value.trim(),
+      harga: Number(document.getElementById('newHarga').value),
+      stok: Number(document.getElementById('newStok').value),
+      deskripsi: document.getElementById('newDeskripsi').value.trim()
+    };
+    try{
+      await panggil(API_BASE, 'POST', body);
+      tampilkanStatus('Produk baru ditambahkan.', true);
+      muatProduk();
+    }catch(e){ tampilkanStatus(e.message, false); }
+  }
+</script>
+</body>
+</html>

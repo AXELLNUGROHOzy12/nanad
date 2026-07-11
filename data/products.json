@@ -1,0 +1,83 @@
+[
+  {
+    "id": "app-netflix-1b",
+    "kategori": "Aplikasi Premium",
+    "produk": "Netflix Premium",
+    "paket": "1 Bulan",
+    "harga": 25000,
+    "stok": 12,
+    "deskripsi": "Akun Netflix Premium sharing, garansi full 30 hari"
+  },
+  {
+    "id": "app-spotify-1b",
+    "kategori": "Aplikasi Premium",
+    "produk": "Spotify Premium",
+    "paket": "1 Bulan",
+    "harga": 15000,
+    "stok": 20,
+    "deskripsi": "Akun Spotify Premium individu, garansi full 30 hari"
+  },
+  {
+    "id": "app-capcut-1b",
+    "kategori": "Aplikasi Premium",
+    "produk": "CapCut Pro",
+    "paket": "1 Bulan",
+    "harga": 20000,
+    "stok": 8,
+    "deskripsi": "CapCut Pro semua fitur premium terbuka"
+  },
+  {
+    "id": "app-canva-1b",
+    "kategori": "Aplikasi Premium",
+    "produk": "Canva Pro",
+    "paket": "1 Bulan",
+    "harga": 10000,
+    "stok": 15,
+    "deskripsi": "Canva Pro undangan ke email sendiri"
+  },
+  {
+    "id": "panel-1gb",
+    "kategori": "Panel Pterodactyl",
+    "produk": "Pterodactyl Panel",
+    "paket": "1 GB",
+    "harga": 5000,
+    "stok": 50,
+    "deskripsi": "RAM 1GB, cocok untuk bot ringan"
+  },
+  {
+    "id": "panel-5gb",
+    "kategori": "Panel Pterodactyl",
+    "produk": "Pterodactyl Panel",
+    "paket": "5 GB",
+    "harga": 15000,
+    "stok": 30,
+    "deskripsi": "RAM 5GB, cocok untuk beberapa bot sekaligus"
+  },
+  {
+    "id": "panel-10gb",
+    "kategori": "Panel Pterodactyl",
+    "produk": "Pterodactyl Panel",
+    "paket": "10 GB",
+    "harga": 25000,
+    "stok": 20,
+    "deskripsi": "RAM 10GB, untuk kebutuhan bot & bot manager"
+  },
+  {
+    "id": "panel-20gb",
+    "kategori": "Panel Pterodactyl",
+    "produk": "Pterodactyl Panel",
+    "paket": "20 GB",
+    "harga": 45000,
+    "stok": 10,
+    "deskripsi": "RAM 20GB, kapasitas besar untuk multi server"
+  },
+  {
+    "id": "panel-unlimited",
+    "kategori": "Panel Pterodactyl",
+    "produk": "Pterodactyl Panel",
+    "paket": "Unlimited",
+    "harga": 75000,
+    "stok": 5,
+    "deskripsi": "Tanpa batas RAM, untuk kebutuhan produksi skala besar"
+  }
+]
